@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file. The project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## 0.3.4
+
+### Patch Changes
+
+- d2b7c32: Rebuilt the WebAssembly module with updated Rust dependencies: `ctutils` 0.4.9 and `inout` 0.2.6. The token format and the JavaScript API are unchanged.
+
 ## 0.3.3
 
 ### Patch Changes
