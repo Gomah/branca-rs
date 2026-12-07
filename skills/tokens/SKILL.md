@@ -1,18 +1,12 @@
 ---
 name: tokens
 description: >-
-  Use when issuing or verifying Branca tokens with branca-rs: loading the
-  32-byte key, encoding JSON or binary payloads, decoding with a TTL, handling
-  BrancaError codes, or rotating keys. On Cloudflare Workers, Vercel Edge or
-  other runtimes that cannot compile WebAssembly from bytes, also load
-  branca-rs#edge-runtimes. To port code from the branca package (branca-js),
-  load branca-rs#migrate-from-branca-js instead.
+  Use when issuing or verifying Branca tokens with branca-rs: loading the 32-byte key, encoding JSON or binary payloads, decoding with a TTL, handling BrancaError codes, or rotating keys. On Cloudflare Workers, Vercel Edge or other runtimes that cannot compile WebAssembly from bytes, also load branca-rs#edge-runtimes. To port code from the branca package (branca-js), load branca-rs#migrate-from-branca-js instead.
 metadata:
-  purpose: Issue and verify Branca tokens with branca-rs, with correct keys,
-    expiry and error handling.
+  purpose: Issue and verify Branca tokens with branca-rs, with correct keys, expiry and error handling.
   type: core
   library: branca-rs
-  library_version: "0.3.3"
+  library_version: "0.3.4"
 sources:
   - Gomah/branca-rs:README.md
   - Gomah/branca-rs:src/index.ts

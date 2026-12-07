@@ -1,18 +1,12 @@
 ---
 name: edge-runtimes
 description: >-
-  Use when running branca-rs on Cloudflare Workers, Vercel Edge or another
-  runtime that forbids compiling WebAssembly from bytes, when a deployed worker
-  that imports branca-rs fails to start, or when a call throws NOT_INITIALIZED.
-  Covers the branca-rs/init entry point, init and initSync, and the raw module
-  at branca-rs/branca.wasm. For encoding, decoding and error handling, also load
-  branca-rs#tokens.
+  Use when running branca-rs on Cloudflare Workers, Vercel Edge or another runtime that forbids compiling WebAssembly from bytes, when a deployed worker that imports branca-rs fails to start, or when a call throws NOT_INITIALIZED. Covers the branca-rs/init entry point, init and initSync, and the raw module at branca-rs/branca.wasm. For encoding, decoding and error handling, also load branca-rs#tokens.
 metadata:
-  purpose: Initialize the branca-rs WebAssembly core explicitly on runtimes that
-    cannot compile it from bytes.
+  purpose: Initialize the branca-rs WebAssembly core explicitly on runtimes that cannot compile it from bytes.
   type: core
   library: branca-rs
-  library_version: "0.3.3"
+  library_version: "0.3.4"
 sources:
   - Gomah/branca-rs:README.md
   - Gomah/branca-rs:src/index.ts
