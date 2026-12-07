@@ -1,17 +1,17 @@
 /**
  * Checks and maintains the Agent Skills in skills/, which ship in the npm package (see AGENTS.md):
  *
- *   bun scripts/skills.ts check    intent validate, sources changed since the last review,
+ *   bun scripts/skills.ts check    intent maintainer validate, sources changed since the last review,
  *                                  library_version against package.json, the packed file list, and
- *                                  `intent stale`
+ *                                  `intent maintainer stale`
  *   bun scripts/skills.ts stamp    record every skill's current sources as reviewed
  *   bun scripts/skills.ts version  set library_version to the package version (run by the release
  *                                  workflow after `changeset version`)
  *
  * Each SKILL.md lists the files it was written from in its `sources` frontmatter. skills/sync-state.json,
- * the file `intent stale` reads, records the git blob SHA of each of those files as of the last review.
- * The check is conservative: any change to a source fails it until someone has read the skills against
- * the change and stamped.
+ * the file `intent maintainer stale` reads, records the git blob SHA of each of those files as of the last
+ * review. The check is conservative: any change to a source fails it until someone has read the skills
+ * against the change and stamped.
  */
 import { checkStaleness, findSkillFiles, parseFrontmatter } from "@tanstack/intent";
 import { $ } from "bun";
@@ -24,7 +24,7 @@ const intent = resolve(root, "node_modules/.bin/intent");
 
 $.cwd(root);
 
-/** The part of skills/sync-state.json that `intent stale` reads. */
+/** The part of skills/sync-state.json that `intent maintainer stale` reads. */
 interface SyncState {
   skills: Record<string, { sources_sha: Record<string, string> }>;
 }
@@ -51,7 +51,7 @@ switch (process.argv[2]) {
     break;
   case "version":
     // Also validates, so a release cannot stamp skills whose examples no longer compile.
-    await $`${intent} validate --set-version ${pkg.version}`;
+    await $`${intent} maintainer validate --set-version ${pkg.version}`;
     break;
   default:
     console.error("Usage: bun scripts/skills.ts check | stamp | version");
@@ -62,14 +62,14 @@ async function check(): Promise<void> {
   const problems: string[] = [];
 
   // Frontmatter, links, packaging, and the code examples typechecked against src/.
-  const validation = await $`${intent} validate`.nothrow().quiet();
+  const validation = await $`${intent} maintainer validate`.nothrow().quiet();
   process.stdout.write(validation.stdout);
   process.stderr.write(validation.stderr);
   if (validation.exitCode !== 0) {
-    problems.push("intent validate failed, see above.");
+    problems.push("intent maintainer validate failed, see above.");
   } else if (/not typechecked/.test(`${validation.stdout}${validation.stderr}`)) {
     problems.push(
-      "intent validate skipped the typecheck of the code examples, see above. Fix the toolchain.",
+      "intent maintainer validate skipped the typecheck of the code examples, see above. Fix the toolchain.",
     );
   }
 
@@ -132,10 +132,10 @@ async function check(): Promise<void> {
   if (problems.length === 0) {
     const report = await checkStaleness(root, pkg.name);
     for (const skill of report.skills.filter((entry) => entry.needsReview)) {
-      problems.push(`skills/${skill.name}: ${skill.reasons.join(", ")} (intent stale).`);
+      problems.push(`skills/${skill.name}: ${skill.reasons.join(", ")} (intent maintainer stale).`);
     }
     for (const signal of report.signals.filter((entry) => entry.needsReview)) {
-      problems.push(`${signal.subject}: ${signal.reasons.join(", ")} (intent stale).`);
+      problems.push(`${signal.subject}: ${signal.reasons.join(", ")} (intent maintainer stale).`);
     }
   }
 

@@ -33,8 +33,8 @@ files it was written from in its `sources` frontmatter.
 - When you change a file that a skill lists in `sources`, `bun run skills:check` fails. Read each listed skill
   against your change and update it if it no longer matches, then run `bun run skills:stamp`. It records the
   review in `skills/sync-state.json`. Don't stamp without reading the skills.
-- Code examples in skills are typechecked against `src/` by `intent validate`. Keep each fence a complete,
-  runnable example, and mark deliberate mistakes with `ts expect-error=TS<code>`.
+- Code examples in skills are typechecked against `src/` by `intent maintainer validate`. Keep each fence a
+  complete, runnable example, and mark deliberate mistakes with `ts expect-error=TS<code>`.
 - Don't edit `metadata.library_version`. The release workflow sets it to the new version
   (`bun scripts/skills.ts version` after `changeset version`).
 - Skills are package contents, so a change to a `SKILL.md` needs a changeset.

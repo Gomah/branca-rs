@@ -436,9 +436,9 @@ bun run build
 touching the Rust code; the TypeScript tests import the sources, so no tsdown build is needed for them.
 
 Each skill in `skills/` lists the files it was written from, mostly this README and `src/`, in its
-`sources` frontmatter. `skills:check` runs `intent validate`, which typechecks the skills' code examples
-against `src/`. It also fails when any of those files has changed since the skills were last reviewed. Read
-the affected skills against the change, update them if they no longer match, then run
+`sources` frontmatter. `skills:check` runs `intent maintainer validate`, which typechecks the skills' code
+examples against `src/`. It also fails when any of those files has changed since the skills were last
+reviewed. Read the affected skills against the change, update them if they no longer match, then run
 `bun run skills:stamp`, which records the files' git blob SHAs in `skills/sync-state.json`. The release
 workflow sets each skill's `library_version` to the version being released.
 
