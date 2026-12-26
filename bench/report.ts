@@ -52,7 +52,6 @@ function heading(summary: BenchSummary): string {
 const summaries: BenchSummary[] = [];
 for (const runtime of ["bun", "node"] as const) {
   // Sequential on purpose: running both at once would make them compete for the CPU.
-  // oxlint-disable-next-line no-await-in-loop
   summaries.push(await runWith(runtime));
 }
 
@@ -79,6 +78,7 @@ if (readme.includes(start) && readme.includes(end)) {
   );
 }
 
-await $`${resolve(root, "node_modules/.bin/oxfmt")} README.md bench/RESULTS.md`.quiet();
+// --no-script: package.json has a "fmt" script, which a bare `bun fmt` would run instead of the formatter.
+await $`bun fmt --no-script README.md bench/RESULTS.md`.quiet();
 console.log(results);
 console.error(`✔ wrote bench/RESULTS.md and refreshed the README Performance section`);

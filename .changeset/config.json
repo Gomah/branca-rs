@@ -5,7 +5,7 @@
   "ignore": [],
   "fixed": [],
   "linked": [],
-  "format": "oxfmt",
+  "format": false,
   "updateInternalDependencies": "patch",
   "commit": false,
   "changelog": "@changesets/cli/changelog"

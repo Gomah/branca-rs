@@ -1,0 +1,15 @@
+[fmt]
+printWidth = 110
+ignorePatterns = ["src/generated/", "test/vectors/"]
+
+[lint]
+typeAware = false
+ignorePatterns = ["src/generated/"]
+
+[lint.categories]
+correctness = "error"
+suspicious = "error"
+perf = "warn"
+
+[lint.rules]
+consistent-return = "off"

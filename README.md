@@ -26,7 +26,8 @@ is close to its `local` tokens.
 - **Fast.** 5 to 95 times faster than branca-js depending on payload size and runtime
   (see [Performance](#performance)).
 - **Rust-powered toolchain.** Built with [tsdown](https://tsdown.dev) on Rolldown, linted with
-  [oxlint](https://oxc.rs), formatted with oxfmt, tested with `bun test` and `cargo test`.
+  [`bun lint`](https://bun.com/docs/lint), formatted with `bun fmt`, type-checked with `bun check`, tested
+  with `bun test` and `cargo test`.
 
 ## Installation
 
@@ -406,8 +407,8 @@ bench/                benchmarks and RESULTS.md
 
 ## Development
 
-Prerequisites: [Bun](https://bun.sh), a Rust toolchain from [rustup](https://rustup.rs), the `wasm32`
-target, and the wasm-bindgen CLI at the version pinned in `Cargo.lock`:
+Prerequisites: [Bun](https://bun.sh) 1.5 or newer, a Rust toolchain from [rustup](https://rustup.rs), the
+`wasm32` target, and the wasm-bindgen CLI at the version pinned in `Cargo.lock`:
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -422,15 +423,17 @@ bun run build
 | `bun run build:wasm`    | Only the first half: cargo, wasm-bindgen, wasm-opt, base64 module.       |
 | `bun test`              | TypeScript tests against the sources.                                    |
 | `bun run test:rust`     | Rust tests.                                                              |
-| `bun run lint`          | oxlint. `bun run lint:rust` runs clippy.                                 |
-| `bun run fmt`           | oxfmt and rustfmt. `bun run fmt:check` verifies without writing.         |
-| `bun run typecheck`     | `tsc --noEmit` with isolated declarations.                               |
+| `bun run lint`          | `bun lint`. `bun run lint:rust` runs clippy.                             |
+| `bun run fmt`           | `bun fmt` and rustfmt. `bun run fmt:check` verifies without writing.     |
+| `bun run typecheck`     | `bun check` with isolated declarations.                                  |
 | `bun run smoke`         | Runs the built package under Node.js and Bun, as ESM and CommonJS.       |
 | `bun run check:package` | publint and "Are the types wrong?" against a packed tarball.             |
 | `bun run skills:check`  | Validate the agent skills and fail if a file they cite has changed.      |
 | `bun run skills:stamp`  | Record the files the skills cite as reviewed.                            |
 | `bun run bench`         | Benchmark against branca-js under Bun; `bench:node` for Node.js.         |
 | `bun run bench:report`  | Both runtimes; rewrites `bench/RESULTS.md` and the README tables.        |
+
+`bun lint` and `bun fmt` take their rules and options from the `[lint]` and `[fmt]` sections of `bunfig.toml`.
 
 `src/generated/` and `dist/` are build output and git-ignored. Rebuild with `bun run build:wasm` after
 touching the Rust code; the TypeScript tests import the sources, so no tsdown build is needed for them.

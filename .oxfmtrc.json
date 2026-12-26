@@ -1,5 +1,0 @@
-{
-  "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "printWidth": 110,
-  "ignorePatterns": ["dist/**", "node_modules/**", "target/**", "src/generated/**", "test/vectors/**"]
-}
