@@ -1,17 +1,12 @@
 ---
 name: migrate-from-branca-js
 description: >-
-  Use when replacing the branca npm package (branca-js, require("branca")(key))
-  with branca-rs, or when branca-rs must read tokens that branca-js issued.
-  Covers key formats, the encode and decode signatures, TTL semantics,
-  timestamps and error handling. For code with no branca-js history, load
-  branca-rs#tokens instead.
+  Use when replacing the branca npm package (branca-js, require("branca")(key)) with branca-rs, or when branca-rs must read tokens that branca-js issued. Covers key formats, the encode and decode signatures, TTL semantics, timestamps and error handling. For code with no branca-js history, load branca-rs#tokens instead.
 metadata:
-  purpose: Port code from branca-js to branca-rs without breaking existing tokens
-    or weakening expiry checks.
+  purpose: Port code from branca-js to branca-rs without breaking existing tokens or weakening expiry checks.
   type: lifecycle
   library: branca-rs
-  library_version: "0.3.3"
+  library_version: "0.3.4"
 sources:
   - Gomah/branca-rs:README.md
   - Gomah/branca-rs:src/internal/branca.ts
