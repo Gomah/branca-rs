@@ -6,7 +6,7 @@ metadata:
   purpose: Issue and verify Branca tokens with branca-rs, with correct keys, expiry and error handling.
   type: core
   library: branca-rs
-  library_version: "0.3.5"
+  library_version: "0.4.0"
 sources:
   - Gomah/branca-rs:README.md
   - Gomah/branca-rs:src/index.ts
