@@ -6,7 +6,7 @@ metadata:
   purpose: Initialize the branca-rs WebAssembly core explicitly on runtimes that cannot compile it from bytes.
   type: core
   library: branca-rs
-  library_version: "0.3.4"
+  library_version: "0.3.5"
 sources:
   - Gomah/branca-rs:README.md
   - Gomah/branca-rs:src/index.ts

@@ -6,7 +6,7 @@ metadata:
   purpose: Port code from branca-js to branca-rs without breaking existing tokens or weakening expiry checks.
   type: lifecycle
   library: branca-rs
-  library_version: "0.3.4"
+  library_version: "0.3.5"
 sources:
   - Gomah/branca-rs:README.md
   - Gomah/branca-rs:src/internal/branca.ts
