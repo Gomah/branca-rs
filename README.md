@@ -379,8 +379,9 @@ records the runtime versions. Bun and Node.js differ because their JavaScript an
 ## Compatibility and testing
 
 - `cargo test` runs the Rust unit tests, the 25 official
-  [specification vectors](https://github.com/tuupola/branca-spec/blob/master/test_vectors.json), and
-  round trips with the reference [`branca`](https://crates.io/crates/branca) crate.
+  [specification vectors](https://github.com/tuupola/branca-spec/blob/master/test_vectors.json) (by Mika
+  Tuupola and contributors, MIT License), and round trips with the reference
+  [`branca`](https://crates.io/crates/branca) crate.
 - `bun test` runs the same 25 vectors through the WebAssembly build, the API, TTL and validation tests, a
   check of what each entry point exports, seven initialization scenarios in fresh processes, and round trips
   with branca-js.
