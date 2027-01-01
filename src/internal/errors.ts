@@ -6,6 +6,7 @@ export type BrancaErrorCode =
   | "INVALID_NONCE"
   | "INVALID_TIMESTAMP"
   | "INVALID_TTL"
+  | "INVALID_MAX_TOKEN_LENGTH"
   | "INVALID_PAYLOAD"
   | "INVALID_TOKEN"
   | "INVALID_BASE62"
@@ -23,6 +24,7 @@ const MESSAGES: Record<BrancaErrorCode, string> = {
   INVALID_NONCE: "Nonce must be exactly 24 bytes.",
   INVALID_TIMESTAMP: "Timestamp must be an integer between 0 and 4294967295 (seconds since the Unix epoch).",
   INVALID_TTL: "TTL must be an integer between 0 and 4294967295 (seconds).",
+  INVALID_MAX_TOKEN_LENGTH: "maxTokenLength must be a positive integer (characters).",
   INVALID_PAYLOAD: "Payload must be a Uint8Array or a string.",
   INVALID_TOKEN: "Token is too short to be a Branca token.",
   INVALID_BASE62: "Token contains characters outside the base62 alphabet.",

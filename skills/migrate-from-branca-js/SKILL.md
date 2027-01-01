@@ -135,6 +135,12 @@ const issuedAt = branca.timestamp(branca.encode("user_123"));
 
 Use `branca.decode(token, { ttl }).timestamp`.
 
+### MEDIUM: Tokens over 16,384 characters
+
+branca-js decodes tokens of any length. branca-rs rejects tokens over 16,384 characters (payloads over 12,149
+bytes) with `INVALID_TOKEN`. If your services issue larger ones, pass a higher `maxTokenLength` to `decode`, but
+only as high as they need: the limit stops long junk tokens from blocking the event loop.
+
 ### MEDIUM: Old Node.js versions
 
 branca-rs is an ES module and needs Node.js 22.12 or newer, where `require("branca-rs")` also works.

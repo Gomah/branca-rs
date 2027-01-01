@@ -2,7 +2,7 @@
   "skills": {
     "edge-runtimes": {
       "sources_sha": {
-        "Gomah/branca-rs:README.md": "130abf8951a4022aaf539581ad2f646ca3ec604d",
+        "Gomah/branca-rs:README.md": "166ecd4ad6ba5741ea2e5d8c9eb10567a33c06ec",
         "Gomah/branca-rs:src/index.ts": "78f24988509bd42a23ad5121993c628c7fafdc2d",
         "Gomah/branca-rs:src/init.ts": "e5543926c8930f576510eff64f1ebb1a0d3c5402",
         "Gomah/branca-rs:src/internal/wasm.ts": "90f998f7fe6a757217b6be7a37a3ba1017e19de0"
@@ -10,19 +10,19 @@
     },
     "migrate-from-branca-js": {
       "sources_sha": {
-        "Gomah/branca-rs:README.md": "130abf8951a4022aaf539581ad2f646ca3ec604d",
-        "Gomah/branca-rs:src/internal/branca.ts": "506c5c80eea719b74949549ef44aa2d2530ed092",
-        "Gomah/branca-rs:src/internal/errors.ts": "97798d6c664b395ab0452d404e7e267aa456c58a"
+        "Gomah/branca-rs:README.md": "166ecd4ad6ba5741ea2e5d8c9eb10567a33c06ec",
+        "Gomah/branca-rs:src/internal/branca.ts": "252ef7cf426eed564e2015c01b52328e9e0e083c",
+        "Gomah/branca-rs:src/internal/errors.ts": "d43cab2c1e30f1bb304a2234aafee46592a155cd"
       }
     },
     "tokens": {
       "sources_sha": {
-        "Gomah/branca-rs:README.md": "130abf8951a4022aaf539581ad2f646ca3ec604d",
+        "Gomah/branca-rs:README.md": "166ecd4ad6ba5741ea2e5d8c9eb10567a33c06ec",
         "Gomah/branca-rs:src/index.ts": "78f24988509bd42a23ad5121993c628c7fafdc2d",
         "Gomah/branca-rs:src/errors.ts": "afc8edf6eb25059982266f8c0a3140ba7e7763e8",
         "Gomah/branca-rs:src/utils.ts": "b40236e8052a1e60bcd54db7f19eaed130be315f",
-        "Gomah/branca-rs:src/internal/branca.ts": "506c5c80eea719b74949549ef44aa2d2530ed092",
-        "Gomah/branca-rs:src/internal/errors.ts": "97798d6c664b395ab0452d404e7e267aa456c58a",
+        "Gomah/branca-rs:src/internal/branca.ts": "252ef7cf426eed564e2015c01b52328e9e0e083c",
+        "Gomah/branca-rs:src/internal/errors.ts": "d43cab2c1e30f1bb304a2234aafee46592a155cd",
         "Gomah/branca-rs:src/internal/utils.ts": "cc3d3e905ef4a51b0befa59b3cf0638c479285a5"
       }
     }

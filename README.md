@@ -123,12 +123,16 @@ The core API comes from `branca-rs`. Errors and helpers have their own entry poi
 | `options.timestamp` | `number`               | Seconds since the Unix epoch, 0 to 2³²−1. Defaults to the current time. |
 | `options.nonce`     | `Uint8Array`           | 24 bytes. Only for reproducing test vectors. Never reuse a nonce.       |
 
+By default `decode` accepts tokens of up to 16,384 characters, enough for a payload of 12,149 bytes. If yours are
+larger, raise `maxTokenLength` wherever you decode them.
+
 ### `decode(key, token, options?) → { payload: Uint8Array, timestamp: number }`
 
-| Parameter     | Type     | Notes                                                                                            |
-| ------------- | -------- | ------------------------------------------------------------------------------------------------ |
-| `options.ttl` | `number` | Seconds. When positive, tokens with `timestamp + ttl < now` throw `TOKEN_EXPIRED`. `0` disables. |
-| `options.now` | `number` | Seconds since the Unix epoch. Defaults to `Date.now()`; override it in tests.                    |
+| Parameter                | Type     | Notes                                                                                                            |
+| ------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `options.ttl`            | `number` | Seconds. When positive, tokens with `timestamp + ttl < now` throw `TOKEN_EXPIRED`. `0` disables.                 |
+| `options.now`            | `number` | Seconds since the Unix epoch. Defaults to `Date.now()`; override it in tests.                                    |
+| `options.maxTokenLength` | `number` | Characters. Longer tokens throw `INVALID_TOKEN`. Defaults to 16384; see [Security guidance](#security-guidance). |
 
 The returned `timestamp` comes from the authenticated header, so it can be trusted. The TTL check runs only
 after the token has been verified, as the specification requires. `payload` is a fresh copy; the token's
@@ -143,21 +147,22 @@ bytes never alias WebAssembly memory.
 
 From `branca-rs/errors`. Extends `Error` with a `code` property. Match on `code`, never on `message`.
 
-| Code                 | Meaning                                                                     |
-| -------------------- | --------------------------------------------------------------------------- |
-| `DECRYPTION_FAILED`  | Authentication failed: wrong key, or the token was tampered with.           |
-| `TOKEN_EXPIRED`      | `timestamp + ttl` is in the past.                                           |
-| `INVALID_TOKEN`      | Token is not a string or is too short to be a Branca token.                 |
-| `INVALID_BASE62`     | Token contains characters outside `0-9A-Za-z`.                              |
-| `INVALID_VERSION`    | Token does not start with the `0xBA` version byte.                          |
-| `INVALID_KEY`        | Key is not exactly 32 bytes.                                                |
-| `INVALID_PAYLOAD`    | Payload is neither a `Uint8Array` nor a string.                             |
-| `INVALID_TIMESTAMP`  | Timestamp or `now` is not an integer between 0 and 2³²−1.                   |
-| `INVALID_TTL`        | TTL is not an integer between 0 and 2³²−1.                                  |
-| `INVALID_NONCE`      | Nonce is not exactly 24 bytes.                                              |
-| `TTL_OVERFLOW`       | `timestamp + ttl` does not fit in 32 bits, which the specification forbids. |
-| `NOT_INITIALIZED`    | `branca-rs/init` was imported but `init()` or `initSync()` was not called.  |
-| `CRYPTO_UNAVAILABLE` | `globalThis.crypto.getRandomValues` is missing.                             |
+| Code                       | Meaning                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| `DECRYPTION_FAILED`        | Authentication failed: wrong key, or the token was tampered with.                             |
+| `TOKEN_EXPIRED`            | `timestamp + ttl` is in the past.                                                             |
+| `INVALID_TOKEN`            | Token is not a string, is too short to be a Branca token, or is longer than `maxTokenLength`. |
+| `INVALID_BASE62`           | Token contains characters outside `0-9A-Za-z`.                                                |
+| `INVALID_VERSION`          | Token does not start with the `0xBA` version byte.                                            |
+| `INVALID_KEY`              | Key is not exactly 32 bytes.                                                                  |
+| `INVALID_PAYLOAD`          | Payload is neither a `Uint8Array` nor a string.                                               |
+| `INVALID_TIMESTAMP`        | Timestamp or `now` is not an integer between 0 and 2³²−1.                                     |
+| `INVALID_TTL`              | TTL is not an integer between 0 and 2³²−1.                                                    |
+| `INVALID_MAX_TOKEN_LENGTH` | `maxTokenLength` is not a positive integer.                                                   |
+| `INVALID_NONCE`            | Nonce is not exactly 24 bytes.                                                                |
+| `TTL_OVERFLOW`             | `timestamp + ttl` does not fit in 32 bits, which the specification forbids.                   |
+| `NOT_INITIALIZED`          | `branca-rs/init` was imported but `init()` or `initSync()` was not called.                    |
+| `CRYPTO_UNAVAILABLE`       | `globalThis.crypto.getRandomValues` is missing.                                               |
 
 ### `generateKey() → Uint8Array`
 
@@ -218,6 +223,11 @@ From CommonJS, `require("branca-rs")` works on every supported Node.js version (
 
 - **Expiry.** Always pass a `ttl` when verifying. Branca has no revocation; short TTLs limit the blast
   radius of a leaked token.
+- **Long tokens.** Undoing base62 takes time quadratic in the token's length, and it has to happen before a
+  token can be authenticated, so anyone can cost you time with a long junk token, no key needed. `decode`
+  therefore rejects tokens over 16,384 characters. The longest ones it accepts take about 7 ms. Raise
+  `maxTokenLength` only as far as your payloads need: 100,000 characters block the event loop for about
+  0.3 s, and 1,000,000 for about 28 s (Node.js 26 on an Apple M2 Max, warmed up).
 - **What is visible.** The payload is encrypted. The version byte, timestamp and nonce are authenticated
   but readable by anyone holding the token, so the timestamp alone leaks when a token was issued.
 - **Symmetric.** Anyone who can verify a token can mint one. Do not hand the key to clients, and prefer
@@ -238,8 +248,10 @@ Tokens are interchangeable, so you can migrate one service at a time.
 | `branca.timestamp(token)` (unauthenticated)   | `branca.decode(token).timestamp` (authenticated)                 |
 | `throw new Error("Token is expired.")`        | `BrancaError` with `code === "TOKEN_EXPIRED"`                    |
 
-Two differences to watch: branca-js treats string keys as hex, branca-rs treats them as UTF-8, so pass
-bytes; and `payload` is a `Uint8Array`, so wrap it with `Buffer.from(payload)` if you need a `Buffer`.
+Three differences to watch: branca-js treats string keys as hex, branca-rs treats them as UTF-8, so pass
+bytes; `payload` is a `Uint8Array`, so wrap it with `Buffer.from(payload)` if you need a `Buffer`; and
+branca-js decodes tokens of any length, branca-rs only up to 16,384 characters unless you raise
+`maxTokenLength`.
 
 ## Agent skills
 

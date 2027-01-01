@@ -99,7 +99,7 @@ function verify(token: string): Uint8Array | null {
     switch (error.code) {
       case "TOKEN_EXPIRED": // authentic but too old: ask the client to sign in again
       case "DECRYPTION_FAILED": // wrong key or tampered token
-      case "INVALID_TOKEN": // not a string, or too short
+      case "INVALID_TOKEN": // not a string, too short, or longer than maxTokenLength
       case "INVALID_BASE62":
       case "INVALID_VERSION":
       case "TTL_OVERFLOW": // timestamp + ttl does not fit in 32 bits
@@ -221,8 +221,24 @@ holds a token can read when it was issued.
 
 ### MEDIUM: Large payloads
 
-Encoding cost grows faster than the payload, because base62 is quadratic in the token length. Put claims
-or ids in tokens, not documents.
+Encoding and decoding cost grows faster than the payload, because base62 is quadratic in the token length.
+Put claims or ids in tokens, not documents.
+
+`decode` rejects tokens over 16,384 characters (payloads over 12,149 bytes) with `INVALID_TOKEN`. If yours are
+larger, raise `maxTokenLength` on every `decode`. Otherwise the `verify` helper above returns `null` for them,
+and the users who hold them look signed out. Raise it only as far as you need: base62 has to be undone before a
+token can be authenticated, so this limit is what stops a long junk token from blocking the event loop for
+seconds.
+
+```ts
+import { Branca } from "branca-rs";
+import { generateKey } from "branca-rs/utils";
+
+const branca = new Branca(generateKey());
+const token = branca.encode(new Uint8Array(20_000)); // 26,933 characters, over the default limit
+const { payload } = branca.decode(token, { ttl: 3600, maxTokenLength: 32_768 });
+console.log(payload.length); // 20000
+```
 
 ## Completion check
 
