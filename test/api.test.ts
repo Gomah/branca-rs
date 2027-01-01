@@ -61,7 +61,7 @@ describe("encode / decode", () => {
   test("round-trips arbitrary bytes, including an empty payload", () => {
     for (const length of [0, 1, 15, 16, 17, 255, 256, 1000, 16 * 1024]) {
       const payload = new Uint8Array(length).map((_, i) => (i * 7 + 3) & 0xff);
-      const decoded = decode(KEY, encode(KEY, payload));
+      const decoded = decode(KEY, encode(KEY, payload), { maxTokenLength: 32_768 });
       expect(decoded.payload).toEqual(payload);
     }
   });
@@ -138,6 +138,56 @@ describe("ttl", () => {
 
   test("authenticates before checking expiry", () => {
     expectBrancaError(() => decode(generateKey(), token, { ttl: 60, now: 1061 }), "DECRYPTION_FAILED");
+  });
+});
+
+describe("maxTokenLength", () => {
+  test("defaults to 16384 characters, which fits a 12149-byte payload", () => {
+    const longest = encode(KEY, new Uint8Array(12_149));
+    expect(longest.length).toBe(16_384);
+    expect(decode(KEY, longest).payload.length).toBe(12_149);
+
+    const tooLong = encode(KEY, new Uint8Array(12_150));
+    const error = expectBrancaError(() => decode(KEY, tooLong), "INVALID_TOKEN");
+    expect(error.message).toContain("maxTokenLength");
+  });
+
+  test("counts characters exactly, and is checked before anything is decoded", () => {
+    expectBrancaError(() => decode(KEY, "!".repeat(16_384)), "INVALID_BASE62");
+    expectBrancaError(() => decode(KEY, "!".repeat(16_385)), "INVALID_TOKEN");
+  });
+
+  test("can be raised or lowered", () => {
+    const token = encode(KEY, new Uint8Array(20_000));
+    expect(decode(KEY, token, { maxTokenLength: token.length }).payload.length).toBe(20_000);
+    expectBrancaError(() => decode(KEY, token, { maxTokenLength: token.length - 1 }), "INVALID_TOKEN");
+
+    const short = encode(KEY, "short");
+    expect(decode(KEY, short, { maxTokenLength: short.length }).payload.length).toBe(5);
+    expectBrancaError(() => decode(KEY, short, { maxTokenLength: short.length - 1 }), "INVALID_TOKEN");
+    expectBrancaError(() => decode(KEY, short, { maxTokenLength: 1 }), "INVALID_TOKEN");
+    expect(decode(KEY, short, { maxTokenLength: Number.MAX_SAFE_INTEGER }).payload.length).toBe(5);
+  });
+
+  test("applies to the Branca class", () => {
+    const branca = new Branca(KEY);
+    const token = branca.encode(new Uint8Array(20_000));
+    expectBrancaError(() => branca.decode(token), "INVALID_TOKEN");
+    expect(branca.decode(token, { maxTokenLength: 32_768 }).payload.length).toBe(20_000);
+  });
+
+  test("must be a positive integer, so a bad setting cannot switch it off", () => {
+    const token = encode(KEY, "limit");
+    for (const maxTokenLength of [
+      0,
+      -1,
+      1.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      "16384" as unknown as number,
+    ]) {
+      expectBrancaError(() => decode(KEY, token, { maxTokenLength }), "INVALID_MAX_TOKEN_LENGTH");
+    }
   });
 });
 

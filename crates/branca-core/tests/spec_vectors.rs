@@ -1,5 +1,6 @@
 //! Runs the official test vectors from https://github.com/tuupola/branca-spec
 //! (checked in at test/vectors/branca-spec.json and shared with the TypeScript tests).
+//! They are by Mika Tuupola and contributors, under the MIT License.
 
 use branca_core::{Error, decode, encode};
 use serde::Deserialize;

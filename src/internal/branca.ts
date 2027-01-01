@@ -26,6 +26,13 @@ export interface DecodeOptions {
   ttl?: number;
   /** Current time in seconds since the Unix epoch. Defaults to `Date.now()`; override in tests. */
   now?: number;
+  /**
+   * Longest token to accept, in characters. Longer ones are rejected with `INVALID_TOKEN` before any
+   * work is done on them. Defaults to 16384, which fits payloads of up to 12149 bytes. Decoding takes
+   * time quadratic in the token's length and comes before authentication, so raise this only as far as
+   * your payloads need.
+   */
+  maxTokenLength?: number;
 }
 
 export interface DecodedToken {
@@ -34,6 +41,12 @@ export interface DecodedToken {
   /** The authenticated token timestamp, in seconds since the Unix epoch. */
   timestamp: number;
 }
+
+/**
+ * Default for `maxTokenLength`. Node.js refuses HTTP/1.1 requests with more than 16 KiB of headers unless
+ * told otherwise, so tokens sent in their headers or cookies stay below it.
+ */
+const DEFAULT_MAX_TOKEN_LENGTH = 16_384;
 
 const textEncoder = new TextEncoder();
 
@@ -77,6 +90,18 @@ export function decode(key: BrancaKey, token: string, options: DecodeOptions = {
   assertUint32(ttl, "INVALID_TTL");
   const now = options.now ?? nowSeconds();
   assertUint32(now, "INVALID_TIMESTAMP");
+  const maxTokenLength = options.maxTokenLength ?? DEFAULT_MAX_TOKEN_LENGTH;
+  if (!Number.isInteger(maxTokenLength) || maxTokenLength < 1) {
+    throw new BrancaError("INVALID_MAX_TOKEN_LENGTH");
+  }
+  // Undoing base62 is quadratic and has to happen before the token can be authenticated, so without a
+  // limit anyone could block the event loop for seconds with a long junk token.
+  if (token.length > maxTokenLength) {
+    throw new BrancaError(
+      "INVALID_TOKEN",
+      `Token is longer than maxTokenLength (${token.length} > ${maxTokenLength} characters).`,
+    );
+  }
 
   let out: Uint8Array;
   try {
