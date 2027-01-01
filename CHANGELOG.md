@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file. The project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## 0.4.0
+
+### Minor Changes
+
+- aeb52a6: Breaking: `decode` now rejects tokens over 16,384 characters (payloads over 12,149 bytes) with `INVALID_TOKEN`, so a long junk token can no longer block the event loop for seconds. If you issue larger tokens, pass a higher `maxTokenLength` to `decode`; a value that is not a positive integer throws the new `INVALID_MAX_TOKEN_LENGTH`.
+
 ## 0.3.5
 
 ### Patch Changes
